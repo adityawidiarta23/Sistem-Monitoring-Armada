@@ -59,3 +59,12 @@ def show_fleet():
         f" {v['location'][:18]:<18} | {coord_str:<22} | {v['odometer']:>7,.1f} km"
     )
 
+def add_trip():
+  show_fleet()
+  if not vehicles:
+    return
+  v_id = int(input("\nID Armada               : "))
+  v = find_vehicle(v_id)
+  if not v:
+    print("[GAGAL] ID armada tidak ditemukan.")
+    return
