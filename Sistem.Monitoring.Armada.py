@@ -38,3 +38,24 @@ def next_id():
     elif i > expected:
       break
   return expected
+
+def show_fleet():
+  print("\n=== DAFTAR ARMADA ===")
+  if not vehicles:
+    print("Belum ada data armada.")
+    return
+  print(
+      f"{'ID':<3} | {'No. Polisi':<12} | {'Model':<17} | {'Tipe':<4} |"
+      f" {'Lokasi':<18} | {'Koordinat (Lat, Lon)':<22} | {'Odometer':>10}"
+  )
+  print("-" * 102)
+  for v in sorted(vehicles, key=lambda x: x["id"]):
+    if v["lat"] is not None and v["lon"] is not None:
+      coord_str = f"{v['lat']:.5f}, {v['lon']:.5f}"
+    else:
+      coord_str = "Tidak ditemukan"
+    print(
+        f"{v['id']:<3} | {v['plate']:<12} | {v['model']:<17} | {v['type']:<4} |"
+        f" {v['location'][:18]:<18} | {coord_str:<22} | {v['odometer']:>7,.1f} km"
+    )
+
