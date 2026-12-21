@@ -89,3 +89,99 @@ def add_trip():
       f" {end_km:,.1f} km."
   )
 
+def complete_service():
+  show_maintenance()
+  if not vehicles:
+    return
+  v_id = int(input("\nMasukkan ID Armada (mis. 1): "))
+  v = find_vehicle(v_id)
+  if not v:
+    print("[GAGAL] ID armada tidak ditemukan.")
+    return
+
+  rule_no = int(input("Nomor Komponen (angka setelah titik, mis. 1): "))
+  if not (1 <= rule_no <= len(v["rules"])):
+    print("[GAGAL] Nomor komponen tidak valid.")
+    return
+
+  rule = v["rules"][rule_no - 1]
+  rule["last_service"] = v["odometer"]
+  print(
+      f"\n[SUKSES] {v['plate']} - {rule['component']} direset pada"
+      f" {v['odometer']:,.1f} km."
+  )
+
+
+def register_vehicle():
+  print("\n=== REGISTRASI ARMADA BARU ===")
+  plate = input("Nomor Polisi          : ").strip().upper()
+  model = input("Model Kendaraan       : ").strip()
+  p_type = input("Tipe (EV / BBM)       : ").strip().upper()
+  if p_type not in ("EV", "BBM"):
+    print("[GAGAL] Tipe harus EV atau BBM.")
+    return
+
+  odo = float(input("Odometer Awal (km)    : "))
+  loc = input("Lokasi (alamat/kota)  : ").strip()
+
+  print("Mencari koordinat lokasi via Geopy...")
+  lat, lon = geocode_address(loc)
+  if lat is not None and lon is not None:
+    print(f"[GEO] Ditemukan: Lat {lat:.5f}, Lon {lon:.5f}")
+  else:
+    print(
+        "[GEO] Koordinat tidak ditemukan (kendaraan tetap disimpan tanpa"
+        " koordinat)."
+    )
+
+  rules = (
+      [
+          {"component": "Kampas Rem", "interval": 5000.0, "last_service": odo},
+          {
+              "component": "V-Belt & Baterai",
+              "interval": 10000.0,
+              "last_service": odo,
+          },
+      ]
+      if p_type == "EV"
+      else [
+          {
+              "component": "Ganti Oli & Filter",
+              "interval": 10000.0,
+              "last_service": odo,
+          },
+          {
+              "component": "Tune Up & Rem",
+              "interval": 15000.0,
+              "last_service": odo,
+          },
+      ]
+  )
+
+  new_id = next_id()
+  vehicles.append({
+      "id": new_id,
+      "plate": plate,
+      "model": model,
+      "type": p_type,
+      "odometer": odo,
+      "location": loc,
+      "lat": lat,
+      "lon": lon,
+      "rules": rules,
+  })
+  print(f"\n[SUKSES] Armada '{plate}' terdaftar dengan ID {new_id}.")
+
+
+def delete_vehicle():
+  show_fleet()
+  if not vehicles:
+    return
+  v_id = int(input("\nMasukkan ID Armada yang akan dihapus: "))
+  v = find_vehicle(v_id)
+  if not v:
+    print("[GAGAL] ID armada tidak ditemukan.")
+    return
+
+  vehicles.remove(v)
+  print(f"\n[SUKSES] Armada '{v['plate']}' berhasil dihapus.")
