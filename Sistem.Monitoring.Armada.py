@@ -28,7 +28,6 @@ def find_vehicle(v_id):
       return v
   return None
 
-
 def next_id():
   existing = sorted(v["id"] for v in vehicles)
   expected = 1
@@ -68,3 +67,25 @@ def add_trip():
   if not v:
     print("[GAGAL] ID armada tidak ditemukan.")
     return
+
+ end_km = float(input(f"Odometer Akhir (> {v['odometer']:,.1f}): "))
+  if end_km <= v["odometer"]:
+    print("[GAGAL] Odometer akhir harus lebih besar dari odometer saat ini.")
+    return
+
+  cost = float(input("Biaya Pengisian (Rp)    : "))
+  notes = input("Catatan (opsional)      : ").strip()
+
+  dist = end_km - v["odometer"]
+  v["odometer"] = end_km
+  trip_logs.append({
+      "plate": v["plate"],
+      "distance": dist,
+      "cost": cost,
+      "notes": notes or "-",
+  })
+  print(
+      f"\n[SUKSES] Perjalanan {dist:,.1f} km tercatat. Odometer diperbarui ke"
+      f" {end_km:,.1f} km."
+  )
+
